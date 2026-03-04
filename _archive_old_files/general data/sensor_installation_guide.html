@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Sensor Installation Guide</title>
+    
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max_width: 800px;
+        margin: 0 auto;
+        padding: 40px;
+        background-color: #fff;
+    }
+    h1 { color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+    h2 { color: #2c3e50; margin-top: 30px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+    h3 { color: #34495e; margin-top: 25px; }
+    table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+    th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+    th { background-color: #f8f9fa; color: #333; font-weight: bold; }
+    tr:nth-child(even) { background-color: #f9f9f9; }
+    code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; }
+    .alert { background-color: #e7f3fe; border-left: 6px solid #2196F3; margin-bottom: 15px; padding: 15px; }
+    @media print {
+        body { max_width: 100%; padding: 0; }
+        a { text-decoration: none; color: #000; }
+    }
+</style>
+
+</head>
+<body>
+    <h1>Advanced Sensor &amp; Data Strategy: Alfa Laval LRB 810 AI System</h1>
+<p><strong>Objective:</strong> Transform the LRB 810 into a "Smart Machine" capable of self-diagnosis (Predictive Maintenance), autonomous optimization (RL), and guiding the manual cleaning process.</p>
+<hr />
+<h2>1. Comprehensive Data Requirements (The "Feature Set")</h2>
+<p>To achieve high-precision AI, we move beyond basic sensing to <strong>Multi-Point Physics Monitoring</strong>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Domain</th>
+<th style="text-align: left;">Raw Sensor Data (Inputs)</th>
+<th style="text-align: left;">Derived AI Features (What the Model "Sees")</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Vibration</strong></td>
+<td style="text-align: left;"><code>Top Bearing Vib (Radial)</code><br><code>Frame Vib (Axial)</code><br><code>Motor Vib</code></td>
+<td style="text-align: left;"><strong>RMS Drift:</strong> Gradual increase = Sludge Buildup.<br><strong>Kurtosis:</strong> Spikes = Bearing damage.<br><strong>Harmonics (1x/2x RPM):</strong> Imbalance vs Misalignment.</td>
+<td style="text-align: left;"><strong>Precise Cleaning Prediction</strong><br>Distinguish between "Dirty Bowl" (Sludge) and "Broken Bearing" (Fault).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Temperature</strong></td>
+<td style="text-align: left;"><code>Top Bearing Temp</code><br><code>Bottom Bearing Temp</code><br><code>Feed Latex Temp</code></td>
+<td style="text-align: left;"><strong>Delta T ($\Delta T$):</strong> (Bearing Temp - Ambient).<br><strong>Rate of Change:</strong> Sudden rise = Friction/Failure.<br><strong>Viscosity Proxy:</strong> Feed Temp affects flow dynamics.</td>
+<td style="text-align: left;"><strong>Health Monitoring</strong><br>Prevent seizure.<br>Compensate flow control for viscosity changes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Flow &amp; Physics</strong></td>
+<td style="text-align: left;"><code>Inlet Feed Flow</code> (L/h)<br><code>Outlet Cream Flow</code> (L/h)<br><code>Outlet Skim Flow</code> (L/h)</td>
+<td style="text-align: left;"><strong>Mass Balance:</strong> $Inlet - (Cream + Skim) = Sludge$.<br><strong>Separation Efficiency:</strong> Calcuated in real-time.<br><strong>Slip Ratio:</strong> Flow vs RPM.</td>
+<td style="text-align: left;"><strong>Process Optimization (RL)</strong><br>Maximize throughput while keeping efficiency &gt;90%.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Load</strong></td>
+<td style="text-align: left;"><code>Motor Current</code> (Amps)<br><code>Bowl Speed</code> (RPM)</td>
+<td style="text-align: left;"><strong>Power Factor:</strong> Efficiency of drive.<br><strong>Torque Load:</strong> Direct measure of bowl weight (Sludge mass).</td>
+<td style="text-align: left;"><strong>Sludge Estimation</strong><br>Heavier bowl = More Amps. Best indicator for cleaning time.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Human</strong></td>
+<td style="text-align: left;"><code>Cleaning Event Timestamp</code><br><code>Sludge Weight (Manual)</code></td>
+<td style="text-align: left;"><strong>Time Since Clean:</strong> Cycle age.<br><strong>Historical Sludge Rate:</strong> Learning from past cycles.</td>
+<td style="text-align: left;"><strong>Labeling</strong><br>Correlate sensor data with actual dirtiness found by humans.</td>
+</tr>
+</tbody>
+</table>
+<h3>1.1 "Feature Dictionary": The Science Explained</h3>
+<p>Here is a breakdown of exactly what these numbers mean for the AI.</p>
+<p><strong>A. Vibration Features (The "Stethoscope")</strong>
+*   <strong>RMS (Root Mean Square):</strong> The "Overall Volume" of the vibration.
+    *   <em>What it tells AI:</em> "How much is the machine shaking?"
+    *   <em>Use:</em> Gradual rise = Sludge building up evenly. Sudden rise = Something came loose.
+*   <strong>Kurtosis:</strong> The "Sharpness" of the vibration spikes.
+    *   <em>What it tells AI:</em> "Is there a clicking sound?"
+    *   <em>Use:</em> High Kurtosis means metal-on-metal impact (e.g., a cracked ball bearing). It detects damage <em>before</em> the machine actually shakes.
+*   <strong>Harmonics (1x vs 2x RPM):</strong> Shaking at specific frequencies.
+    *   <em>Use:</em> If shaking matches the speed (1x), it's <strong>Imbalance</strong> (Sludge). If it's double the speed (2x), it's <strong>Misalignment</strong> (Bent Shaft).</p>
+<p><strong>B. Thermal Features (The "Thermometer")</strong>
+*   <strong>Delta T ($\Delta T$):</strong> <code>Bearing Temp - Room Temp</code>.
+    *   <em>Why?</em> A 50°C bearing is fine if the room is 45°C. But if the room is 20°C, a 50°C bearing is <strong>burning up</strong>.
+    *   <em>Use:</em> The truest measure of Friction and Lubrication failure.</p>
+<p><strong>C. Physics Features (The "Virtual Look")</strong>
+*   <strong>Mass Balance:</strong> <code>(Flow In) - (Flow Out) = Stored Mass</code>.
+    *   <em>Use:</em> If 1000L goes in and only 990L comes out, the AI knows exactly <strong>10kg of Sludge</strong> is trapped inside the bowl.
+*   <strong>Torque Load (Motor Current):</strong>
+    *   <em>Use:</em> It acts as a <strong>Weighing Scale</strong>. A bowl full of sludge is harder to spin. The AI uses the Amps to "weigh" the sludge in real-time.</p>
+<hr />
+<h2>2. Hardware Procurement: The "Gold Standard" Setup</h2>
+<p>To capture the data above, install the following.</p>
+<h3>A. Multi-Axis Vibration Monitoring</h3>
+<ul>
+<li><strong>Sensor 1 (Critical):</strong> <strong>Radial Accelerometer</strong> on <em>Top Bearing Housing</em> (where the bowl hangs).</li>
+<li><strong>Sensor 2 (Optional):</strong> <strong>Axial Accelerometer</strong> on the <em>Frame/Base</em> (measures vertical bouncing).</li>
+<li><strong>Sensor 3 (Motor):</strong> <strong>Vibration Sensor</strong> on the <em>Motor Drive End</em>.</li>
+<li><strong>Product:</strong> <em>Hansford HS-100 (x3)</em> + <em>Multi-Input DAQ</em>.</li>
+</ul>
+<h3>B. Thermal Profiling</h3>
+<ul>
+<li><strong>Sensor 1:</strong> Surface RTD on <em>Top Bearing Housing</em> (Main friction point).</li>
+<li><strong>Sensor 2:</strong> Surface RTD on <em>Worm Gear / Bottom Bearing</em> (Drive friction).</li>
+<li><strong>Sensor 3:</strong> Strap-on Probe on <em>Feed Pipe</em> (Inlet Temp).</li>
+<li><strong>Product:</strong> <em>Omega Surface Mount RTDs (x3)</em>.</li>
+</ul>
+<h3>C. Flow &amp; Load Monitoring (RL Criticals)</h3>
+<p>This section captures the inputs for the Reinforcement Learning Agent.</p>
+<p><strong>1. Flow Meter (The Speedometer)</strong>
+*   <strong>Requirement:</strong> Measure Feed Input.
+*   <strong>Recommendation:</strong>
+    *   <strong>Primary:</strong> <strong>Ultrasonic</strong> (Clamp-on). Easy to install, non-invasive.
+    *   <strong>Backup:</strong> <strong>Magmeter</strong> (Electromagnetic). Use this if latex is too thick/attenuates sound. It uses Faraday's Law (Magnetic Field) to measure flow with 0% pressure drop and no clogging.
+*   <strong>Product:</strong> <em>Keyence FD-Q</em> (Ultrasonic) or <em>Promag</em> (Magmeter).</p>
+<p><strong>2. Current Sensor (The Engine Stress Gauge)</strong>
+*   <strong>Why we need it:</strong>
+    *   The RL Agent needs to know <em>how hard the motor is working</em>.
+    *   <strong>Reward Function Logic:</strong> <code>Reward = (Flow Rate) - (Current Penalty)</code>.
+    *   If the agent pushes flow too high, the bowl gets heavy, drag increases, and <strong>Current Spikes</strong>. The agent learns to back off to save the motor.
+*   <strong>Spec:</strong> <strong>0-50 Amps AC</strong> (Sized for 11kW motor).</p>
+<hr />
+<h2>3. Building the RL Agent: What else do you need?</h2>
+<p>Beyond sensors, you need the following to train the Agent:</p>
+<ol>
+<li>
+<p><strong>The "Gym" (Simulation Environment):</strong></p>
+<ul>
+<li>You cannot train on the real machine (it takes too long and is dangerous).</li>
+<li>You need an <strong>FMU (Functional Mock-up Unit)</strong>. This is a physics code that simulates the centrifuge. The RL agent plays millions of games inside the FMU to learn.</li>
+</ul>
+</li>
+<li>
+<p><strong>The "Safety Shield" (Constraints):</strong></p>
+<ul>
+<li>A set of rules the AI cannot break.</li>
+<li><em>Rule 1:</em> Vibration &lt; 4 mm/s.</li>
+<li><em>Rule 2:</em> Current &lt; 45 Amps.</li>
+</ul>
+</li>
+<li>
+<p><strong>The "State Vector" (Input Array):</strong></p>
+<ul>
+<li>The exact list of numbers fed to the neural net every second: <code>[Vibration_RMS, Motor_Amps, Feed_Flow, Feed_Temp, Time_Since_Clean]</code>.</li>
+</ul>
+</li>
+</ol>
+</body>
+</html>
